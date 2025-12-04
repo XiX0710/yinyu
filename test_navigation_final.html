@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航功能测试 - MelodyMeet</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .test-section {
+            background: white;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        .test-button {
+            background: #007bff;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .test-button:hover {
+            background: #0056b3;
+        }
+        .result {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 4px;
+            border-left: 4px solid #007bff;
+        }
+        .success {
+            border-left-color: #28a745;
+            background: #d4edda;
+        }
+        .error {
+            border-left-color: #dc3545;
+            background: #f8d7da;
+        }
+        .warning {
+            border-left-color: #ffc107;
+            background: #fff3cd;
+        }
+    </style>
+</head>
+<body>
+    <h1>🧪 MelodyMeet 导航功能测试</h1>
+    
+    <div class="test-section">
+        <h2>全局对象检查</h2>
+        <button class="test-button" onclick="checkGlobalObjects()">检查全局对象</button>
+        <div id="global-check-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>导航功能测试</h2>
+        <button class="test-button" onclick="testDirectNavigation()">测试直接导航</button>
+        <button class="test-button" onclick="testAppNavigation()">测试App导航</button>
+        <button class="test-button" onclick="testRouterNavigation()">测试Router导航</button>
+        <button class="test-button" onclick="testButtonSimulation()">模拟按钮点击</button>
+        <div id="navigation-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>路由状态检查</h2>
+        <button class="test-button" onclick="checkRouterState()">检查路由状态</button>
+        <button class="test-button" onclick="checkAvailableRoutes()">检查可用路由</button>
+        <div id="router-state-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>实时状态</h2>
+        <div id="current-status">
+            <p>当前URL: <span id="current-url">-</span></p>
+            <p>当前哈希: <span id="current-hash">-</span></p>
+            <p>全局App: <span id="app-status">未检查</span></p>
+            <p>路由服务: <span id="router-status">未检查</span></p>
+        </div>
+        <button class="test-button" onclick="updateStatus()">更新状态</button>
+    </div>
+
+    <script>
+        // 全局函数定义
+        function updateStatus() {
+            document.getElementById('current-url').textContent = window.location.href;
+            document.getElementById('current-hash').textContent = window.location.hash;
+            
+            const appStatus = window.MelodyMeetApp ? '已加载' : '未加载';
+            const appClass = window.MelodyMeetApp ? 'success' : 'error';
+            document.getElementById('app-status').innerHTML = `<span class="${appClass}">${appStatus}</span>`;
+            
+            const routerStatus = window.MelodyMeetApp?.router ? '已初始化' : '未初始化';
+            const routerClass = window.MelodyMeetApp?.router ? 'success' : 'warning';
+            document.getElementById('router-status').innerHTML = `<span class="${routerClass}">${routerStatus}</span>`;
+        }
+        
+        function runTests() {
+            console.log('开始运行测试...');
+            updateStatus();
+            setInterval(updateStatus, 2000); // 每2秒更新一次状态
+        }
+        
+        // 等待DOM加载完成
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', runTests);
+        } else {
+            runTests();
+        }
+    </script>
+    
+    <script type="module">
+        // 导入应用模块以进行测试
+        try {
+            console.log('正在加载应用模块...');
+            
+
+            
+            window.checkGlobalObjects = function() {
+                const results = document.getElementById('global-check-results');
+                results.innerHTML = '';
+                
+                const checks = [
+                    { name: 'window.MelodyMeetApp', obj: window.MelodyMeetApp },
+                    { name: 'window.Router', obj: window.Router },
+                    { name: 'window.RoomManager', obj: window.RoomManager },
+                    { name: 'window.DanmakuService', obj: window.DanmakuService },
+                    { name: 'window.AuthService', obj: window.AuthService }
+                ];
+                
+                checks.forEach(check => {
+                    const div = document.createElement('div');
+                    div.className = `result ${check.obj ? 'success' : 'error'}`;
+                    div.innerHTML = `${check.name}: ${check.obj ? '✅ 存在' : '❌ 不存在'}`;
+                    results.appendChild(div);
+                });
+                
+                if (window.MelodyMeetApp) {
+                    const appDiv = document.createElement('div');
+                    appDiv.className = 'result success';
+                    appDiv.innerHTML = `应用初始化状态: ${window.MelodyMeetApp.isInitialized ? '✅ 已初始化' : '❌ 未初始化'}`;
+                    results.appendChild(appDiv);
+                }
+            };
+            
+            window.testDirectNavigation = function() {
+                const results = document.getElementById('navigation-results');
+                
+                try {
+                    console.log('测试直接导航...');
+                    
+                    // 测试直接改变hash
+                    window.location.hash = '/rooms';
+                    
+                    const div = document.createElement('div');
+                    div.className = 'result success';
+                    div.innerHTML = `✅ 直接导航测试完成 - 已导航到: ${window.location.hash}`;
+                    results.appendChild(div);
+                    
+                } catch (error) {
+                    const div = document.createElement('div');
+                    div.className = 'result error';
+                    div.innerHTML = `❌ 直接导航测试失败: ${error.message}`;
+                    results.appendChild(div);
+                }
+            };
+            
+            window.testAppNavigation = function() {
+                const results = document.getElementById('navigation-results');
+                
+                try {
+                    if (!window.MelodyMeetApp) {
+                        throw new Error('MelodyMeetApp 未加载');
+                    }
+                    
+                    console.log('测试App导航...');
+                    
+                    // 测试App导航方法
+                    window.MelodyMeetApp.navigateTo('/about');
+                    
+                    const div = document.createElement('div');
+                    div.className = 'result success';
+                    div.innerHTML = '✅ App导航测试完成 - 已调用navigateTo("/about")';
+                    results.appendChild(div);
+                    
+                } catch (error) {
+                    const div = document.createElement('div');
+                    div.className = 'result error';
+                    div.innerHTML = `❌ App导航测试失败: ${error.message}`;
+                    results.appendChild(div);
+                }
+            };
+            
+            window.testRouterNavigation = function() {
+                const results = document.getElementById('navigation-results');
+                
+                try {
+                    if (!window.MelodyMeetApp?.router) {
+                        throw new Error('Router 未初始化');
+                    }
+                    
+                    console.log('测试Router导航...');
+                    
+                    // 测试Router导航方法
+                    window.MelodyMeetApp.router.navigateTo('/rooms');
+                    
+                    const div = document.createElement('div');
+                    div.className = 'result success';
+                    div.innerHTML = '✅ Router导航测试完成 - 已调用router.navigateTo("/rooms")';
+                    results.appendChild(div);
+                    
+                } catch (error) {
+                    const div = document.createElement('div');
+                    div.className = 'result error';
+                    div.innerHTML = `❌ Router导航测试失败: ${error.message}`;
+                    results.appendChild(div);
+                }
+            };
+            
+            window.testButtonSimulation = function() {
+                const results = document.getElementById('navigation-results');
+                
+                try {
+                    console.log('模拟导航按钮点击...');
+                    
+                    // 模拟点击导航按钮
+                    const navRooms = document.getElementById('nav-rooms');
+                    const navAbout = document.getElementById('nav-about');
+                    
+                    if (navRooms && navAbout) {
+                        // 创建模拟事件
+                        const clickEvent = new MouseEvent('click', {
+                            bubbles: true,
+                            cancelable: true,
+                            view: window
+                        });
+                        
+                        // 触发rooms按钮点击
+                        navRooms.dispatchEvent(clickEvent);
+                        
+                        setTimeout(() => {
+                            // 触发about按钮点击
+                            navAbout.dispatchEvent(clickEvent);
+                            
+                            const div = document.createElement('div');
+                            div.className = 'result success';
+                            div.innerHTML = '✅ 按钮模拟测试完成 - 已触发导航按钮点击事件';
+                            results.appendChild(div);
+                        }, 500);
+                        
+                    } else {
+                        throw new Error('导航按钮元素未找到');
+                    }
+                    
+                } catch (error) {
+                    const div = document.createElement('div');
+                    div.className = 'result error';
+                    div.innerHTML = `❌ 按钮模拟测试失败: ${error.message}`;
+                    results.appendChild(div);
+                }
+            };
+            
+            window.checkRouterState = function() {
+                const results = document.getElementById('router-state-results');
+                results.innerHTML = '';
+                
+                try {
+                    if (!window.MelodyMeetApp?.router) {
+                        throw new Error('Router 未初始化');
+                    }
+                    
+                    const router = window.MelodyMeetApp.router;
+                    
+                    // 检查当前路由
+                    const currentRoute = router.currentRoute;
+                    const currentParams = router.currentParams;
+                    const currentComponent = router.currentComponent;
+                    
+                    const div = document.createElement('div');
+                    div.className = 'result success';
+                    div.innerHTML = `
+                        <strong>路由器状态:</strong><br>
+                        当前路由: ${currentRoute ? currentRoute.name : '无'}<br>
+                        当前路径: ${router.currentRoute || '无'}<br>
+                        当前参数: ${JSON.stringify(currentParams)}<br>
+                        当前组件: ${currentComponent ? '已加载' : '无'}
+                    `;
+                    results.appendChild(div);
+                    
+                } catch (error) {
+                    const div = document.createElement('div');
+                    div.className = 'result error';
+                    div.innerHTML = `❌ 路由器状态检查失败: ${error.message}`;
+                    results.appendChild(div);
+                }
+            };
+            
+            window.checkAvailableRoutes = function() {
+                const results = document.getElementById('router-state-results');
+                
+                try {
+                    if (!window.MelodyMeetApp?.router) {
+                        throw new Error('Router 未初始化');
+                    }
+                    
+                    const router = window.MelodyMeetApp.router;
+                    const routes = Array.from(router.routes?.entries() || []);
+                    
+                    const div = document.createElement('div');
+                    div.className = 'result success';
+                    div.innerHTML = `<strong>可用路由 (${routes.length}):</strong>`;
+                    
+                    routes.forEach(([name, route]) => {
+                        const routeDiv = document.createElement('div');
+                        routeDiv.style.marginLeft = '20px';
+                        routeDiv.innerHTML = `${name}: ${route.path} - "${route.title}"`;
+                        div.appendChild(routeDiv);
+                    });
+                    
+                    results.appendChild(div);
+                    
+                } catch (error) {
+                    const div = document.createElement('div');
+                    div.className = 'result error';
+                    div.innerHTML = `❌ 路由检查失败: ${error.message}`;
+                    results.appendChild(div);
+                }
+            };
+            
+
+            
+        } catch (error) {
+            console.error('测试脚本加载失败:', error);
+            document.body.innerHTML += `<div class="result error">❌ 测试脚本加载失败: ${error.message}</div>`;
+        }
+    </script>
+</body>
+</html>

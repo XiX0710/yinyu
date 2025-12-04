@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航功能测试</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .result { margin: 10px 0; padding: 10px; border-left: 4px solid #007bff; background: #f8f9fa; }
+        .success { border-left-color: #28a745; background: #d4edda; }
+        .error { border-left-color: #dc3545; background: #f8d7da; }
+        button { margin: 5px; padding: 8px 16px; background: #007bff; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        button:hover { background: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>🧪 MelodyMeet 导航功能测试</h1>
+    
+    <div class="test-section">
+        <h2>状态检查</h2>
+        <button onclick="checkStatus()">检查状态</button>
+        <div id="status-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>导航测试</h2>
+        <button onclick="testNavigation()">测试导航功能</button>
+        <div id="navigation-results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h2>直接测试</h2>
+        <button onclick="navigateToRooms()">导航到房间列表</button>
+        <button onclick="navigateToAbout()">导航到关于页面</button>
+        <button onclick="navigateToHome()">导航到首页</button>
+        <div id="direct-results"></div>
+    </div>
+
+    <script type="module">
+        // 等待应用加载完成
+        let checkCount = 0;
+        const maxChecks = 50;
+        
+        function checkAppLoaded() {
+            checkCount++;
+            if (window.MelodyMeetApp && window.MelodyMeetApp.isInitialized) {
+                console.log('✅ 应用已加载完成');
+                return true;
+            } else if (checkCount < maxChecks) {
+                console.log(`等待应用加载... (${checkCount}/${maxChecks})`);
+                return false;
+            } else {
+                console.log('❌ 应用加载超时');
+                return false;
+            }
+        }
+        
+        // 定期检查应用是否加载
+        const checkInterval = setInterval(() => {
+            if (checkAppLoaded()) {
+                clearInterval(checkInterval);
+                document.getElementById('status-results').innerHTML = '<div class="result success">✅ 应用加载完成，可以开始测试</div>';
+            } else if (checkCount >= maxChecks) {
+                clearInterval(checkInterval);
+                document.getElementById('status-results').innerHTML = '<div class="result error">❌ 应用加载超时，请检查控制台错误</div>';
+            }
+        }, 200);
+        
+        // 全局测试函数
+        window.checkStatus = function() {
+            const results = document.getElementById('status-results');
+            results.innerHTML = '';
+            
+            // 检查全局对象
+            const app = window.MelodyMeetApp;
+            const hasApp = !!app;
+            const isInitialized = hasApp && app.isInitialized;
+            const hasRouter = hasApp && app.router;
+            
+            results.innerHTML += `<div class="result ${hasApp ? 'success' : 'error'}">MelodyMeetApp: ${hasApp ? '✅ 存在' : '❌ 不存在'}</div>`;
+            results.innerHTML += `<div class="result ${isInitialized ? 'success' : 'error'}">初始化状态: ${isInitialized ? '✅ 已初始化' : '❌ 未初始化'}</div>`;
+            results.innerHTML += `<div class="result ${hasRouter ? 'success' : 'error'}">路由器: ${hasRouter ? '✅ 已加载' : '❌ 未加载'}</div>`;
+            
+            if (hasRouter && app.router.routes) {
+                const routes = Array.from(app.router.routes.keys());
+                results.innerHTML += `<div class="result success">可用路由 (${routes.length}): ${routes.join(', ')}</div>`;
+            }
+        };
+        
+        window.testNavigation = function() {
+            const results = document.getElementById('navigation-results');
+            results.innerHTML = '';
+            
+            const app = window.MelodyMeetApp;
+            if (!app) {
+                results.innerHTML = '<div class="result error">❌ MelodyMeetApp 未加载</div>';
+                return;
+            }
+            
+            if (!app.router) {
+                results.innerHTML = '<div class="result error">❌ 路由器未初始化</div>';
+                return;
+            }
+            
+            try {
+                // 测试路由器方法是否存在
+                const hasNavigateTo = typeof app.router.navigateTo === 'function';
+                const hasNavigate = typeof app.router.navigate === 'function';
+                
+                results.innerHTML += `<div class="result ${hasNavigateTo ? 'success' : 'error'}">router.navigateTo 方法: ${hasNavigateTo ? '✅ 存在' : '❌ 不存在'}</div>`;
+                results.innerHTML += `<div class="result ${hasNavigate ? 'success' : 'error'}">router.navigate 方法: ${hasNavigate ? '✅ 存在' : '❌ 不存在'}</div>`;
+                
+                // 检查路由注册
+                const routes = app.router.routes;
+                const hasRoomsRoute = routes && routes.has('/rooms');
+                const hasAboutRoute = routes && routes.has('/about');
+                
+                results.innerHTML += `<div class="result ${hasRoomsRoute ? 'success' : 'error'}">/rooms 路由: ${hasRoomsRoute ? '✅ 已注册' : '❌ 未注册'}</div>`;
+                results.innerHTML += `<div class="result ${hasAboutRoute ? 'success' : 'error'}">/about 路由: ${hasAboutRoute ? '✅ 已注册' : '❌ 未注册'}</div>`;
+                
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ 测试失败: ${error.message}</div>`;
+            }
+        };
+        
+        window.navigateToRooms = function() {
+            const results = document.getElementById('direct-results');
+            const app = window.MelodyMeetApp;
+            
+            if (!app) {
+                results.innerHTML = '<div class="result error">❌ MelodyMeetApp 未加载</div>';
+                return;
+            }
+            
+            try {
+                app.navigateTo('/rooms');
+                results.innerHTML = '<div class="result success">✅ 已调用 navigateTo(\'/rooms\')</div>';
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ 导航失败: ${error.message}</div>`;
+            }
+        };
+        
+        window.navigateToAbout = function() {
+            const results = document.getElementById('direct-results');
+            const app = window.MelodyMeetApp;
+            
+            if (!app) {
+                results.innerHTML = '<div class="result error">❌ MelodyMeetApp 未加载</div>';
+                return;
+            }
+            
+            try {
+                app.navigateTo('/about');
+                results.innerHTML = '<div class="result success">✅ 已调用 navigateTo(\'/about\')</div>';
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ 导航失败: ${error.message}</div>`;
+            }
+        };
+        
+        window.navigateToHome = function() {
+            const results = document.getElementById('direct-results');
+            const app = window.MelodyMeetApp;
+            
+            if (!app) {
+                results.innerHTML = '<div class="result error">❌ MelodyMeetApp 未加载</div>';
+                return;
+            }
+            
+            try {
+                app.navigateTo('/');
+                results.innerHTML = '<div class="result success">✅ 已调用 navigateTo(\'/\')</div>';
+            } catch (error) {
+                results.innerHTML = `<div class="result error">❌ 导航失败: ${error.message}</div>`;
+            }
+        };
+    </script>
+</body>
+</html>

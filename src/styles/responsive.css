@@ -1,0 +1,927 @@
+/* 响应式设计样式 */
+
+/* 基础响应式断点 */
+:root {
+    --mobile-breakpoint: 768px;
+    --tablet-breakpoint: 1024px;
+    --desktop-breakpoint: 1200px;
+    --large-desktop-breakpoint: 1440px;
+}
+
+/* 移动设备优先的响应式设计 */
+
+/* 超小屏幕 (小于 576px) */
+@media (max-width: 575px) {
+    :root {
+        --font-size-base: 14px;
+        --spacing-unit: 8px;
+        --border-radius: 8px;
+    }
+
+    /* 全局字体大小调整 */
+    body {
+        font-size: var(--font-size-base);
+        line-height: 1.5;
+    }
+
+    /* 导航栏响应式调整 */
+    .navbar {
+        padding: 12px 16px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .navbar-brand {
+        font-size: 18px;
+        margin-right: auto;
+    }
+
+    .navbar-nav {
+        width: 100%;
+        justify-content: space-between;
+        margin-top: 8px;
+    }
+
+    .navbar-nav .nav-link {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    /* 主内容区域 */
+    .main-content {
+        padding: 16px 12px;
+        margin-top: 80px; /* 为折叠导航栏留出空间 */
+    }
+
+    /* 卡片布局 */
+    .card {
+        margin: 12px 0;
+        padding: 16px;
+        border-radius: var(--border-radius);
+    }
+
+    .card-header {
+        padding: 16px;
+        font-size: 16px;
+    }
+
+    .card-body {
+        padding: 16px;
+    }
+
+    /* 按钮响应式 */
+    .btn {
+        padding: 10px 16px;
+        font-size: 14px;
+        min-height: 44px; /* 触摸友好的最小高度 */
+        touch-action: manipulation;
+    }
+
+    .btn-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .btn-group .btn {
+        width: 100%;
+        margin: 0;
+    }
+
+    /* 表单元素 */
+    .form-control {
+        padding: 12px;
+        font-size: 16px; /* 防止iOS缩放 */
+        min-height: 44px;
+    }
+
+    .form-group {
+        margin-bottom: 16px;
+    }
+
+    /* 房间列表响应式 */
+    .room-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 0;
+    }
+
+    .room-card {
+        padding: 16px;
+        margin: 0;
+    }
+
+    .room-card-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    .room-card-title {
+        font-size: 16px;
+        margin-bottom: 4px;
+    }
+
+    .room-card-meta {
+        font-size: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .room-card-actions {
+        flex-direction: column;
+        gap: 8px;
+        margin-top: 12px;
+    }
+
+    .room-card-actions .btn {
+        width: 100%;
+        justify-content: center;
+    }
+
+    /* 房间详情页面 */
+    .room-detail-container {
+        padding: 12px;
+        gap: 12px;
+    }
+
+    .video-section {
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .video-container {
+        height: 200px; /* 移动端较小的视频高度 */
+        border-radius: var(--border-radius);
+    }
+
+    .video-controls {
+        padding: 12px;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .video-controls .btn {
+        flex: 1;
+        min-width: 80px;
+    }
+
+    /* 弹幕区域 */
+    .danmaku-section {
+        padding: 12px;
+        margin-bottom: 12px;
+    }
+
+    .danmaku-container {
+        height: 250px; /* 移动端较小的弹幕高度 */
+        border-radius: var(--border-radius);
+    }
+
+    .danmaku-input-section {
+        padding: 12px;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .danmaku-input-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .danmaku-input {
+        font-size: 16px; /* 防止iOS缩放 */
+        padding: 12px;
+        min-height: 44px;
+    }
+
+    .danmaku-send-btn {
+        width: 100%;
+        padding: 12px;
+        font-size: 14px;
+    }
+
+    /* 成员列表 */
+    .member-section {
+        padding: 12px;
+    }
+
+    .member-list {
+        max-height: 200px;
+    }
+
+    .member-item {
+        padding: 8px 12px;
+        font-size: 12px;
+    }
+
+    /* 聊天区域 */
+    .chat-section {
+        padding: 12px;
+    }
+
+    .chat-messages {
+        height: 150px;
+        font-size: 12px;
+    }
+
+    .chat-input-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .chat-input {
+        font-size: 16px;
+        padding: 12px;
+        min-height: 44px;
+    }
+
+    /* 搜索和筛选 */
+    .search-section {
+        padding: 12px;
+        margin-bottom: 16px;
+    }
+
+    .search-form {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .search-input {
+        font-size: 16px;
+        padding: 12px;
+        min-height: 44px;
+    }
+
+    .filter-group {
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .filter-select {
+        font-size: 16px;
+        padding: 12px;
+        min-height: 44px;
+    }
+
+    /* 分页 */
+    .pagination {
+        flex-wrap: wrap;
+        gap: 4px;
+        justify-content: center;
+    }
+
+    .page-item {
+        margin: 0;
+    }
+
+    .page-link {
+        padding: 8px 12px;
+        font-size: 12px;
+        min-width: 32px;
+        min-height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    /* 模态框 */
+    .modal-content {
+        margin: 20px;
+        width: calc(100% - 40px);
+        max-height: 80vh;
+        overflow-y: auto;
+    }
+
+    .modal-header {
+        padding: 16px;
+        font-size: 16px;
+    }
+
+    .modal-body {
+        padding: 16px;
+    }
+
+    .modal-footer {
+        padding: 16px;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    /* 工具提示 */
+    .tooltip {
+        font-size: 12px;
+        max-width: 200px;
+    }
+
+    /* 标签页 */
+    .tabs {
+        flex-direction: column;
+    }
+
+    .tab-list {
+        flex-wrap: wrap;
+        gap: 4px;
+        border-bottom: none;
+        border-right: none;
+    }
+
+    .tab-item {
+        flex: 1;
+        min-width: 80px;
+        text-align: center;
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    .tab-content {
+        padding: 16px;
+    }
+
+    /* 进度条 */
+    .progress {
+        height: 6px;
+    }
+
+    .progress-bar {
+        font-size: 10px;
+    }
+
+    /* 徽章 */
+    .badge {
+        font-size: 10px;
+        padding: 4px 6px;
+    }
+
+    /* 头像 */
+    .avatar {
+        width: 32px;
+        height: 32px;
+        font-size: 14px;
+    }
+
+    .avatar-lg {
+        width: 48px;
+        height: 48px;
+        font-size: 18px;
+    }
+
+    .avatar-sm {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+    }
+
+    /* 列表组 */
+    .list-group-item {
+        padding: 12px 16px;
+        font-size: 14px;
+    }
+
+    /* 表格 */
+    .table {
+        font-size: 12px;
+    }
+
+    .table th,
+    .table td {
+        padding: 8px 12px;
+    }
+
+    /* 隐藏在小屏幕上 */
+    .d-none-mobile {
+        display: none !important;
+    }
+
+    .d-block-mobile {
+        display: block !important;
+    }
+
+    /* 移动端特定的布局 */
+    .mobile-stack {
+        flex-direction: column !important;
+    }
+
+    .mobile-full-width {
+        width: 100% !important;
+    }
+
+    .mobile-text-center {
+        text-align: center !important;
+    }
+
+    .mobile-text-small {
+        font-size: 12px !important;
+    }
+
+    /* 触摸优化 */
+    .touch-friendly {
+        min-height: 44px;
+        padding: 12px;
+        font-size: 16px;
+    }
+
+    /* 移动端滚动优化 */
+    .mobile-scroll {
+        -webkit-overflow-scrolling: touch;
+        overflow-scrolling: touch;
+    }
+
+    /* 移动端手势支持 */
+    .swipeable {
+        touch-action: pan-y;
+    }
+
+    /* 移动端键盘适配 */
+    .keyboard-adaptive {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+/* 小屏幕 (576px - 767px) */
+@media (min-width: 576px) and (max-width: 767px) {
+    :root {
+        --font-size-base: 15px;
+        --spacing-unit: 10px;
+    }
+
+    /* 房间网格 */
+    .room-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+
+    /* 视频容器 */
+    .video-container {
+        height: 250px;
+    }
+
+    /* 弹幕容器 */
+    .danmaku-container {
+        height: 300px;
+    }
+
+    /* 按钮组 */
+    .btn-group {
+        flex-direction: row;
+        flex-wrap: wrap;
+    }
+
+    .btn-group .btn {
+        flex: 1;
+        min-width: 100px;
+    }
+}
+
+/* 中等屏幕 (768px - 1023px) - 平板 */
+@media (min-width: 768px) and (max-width: 1023px) {
+    :root {
+        --font-size-base: 16px;
+        --spacing-unit: 12px;
+    }
+
+    /* 导航栏 */
+    .navbar {
+        padding: 16px 20px;
+    }
+
+    .navbar-nav {
+        gap: 16px;
+    }
+
+    /* 主内容区域 */
+    .main-content {
+        padding: 20px 16px;
+    }
+
+    /* 房间网格 */
+    .room-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+
+    /* 房间详情布局 */
+    .room-detail-container {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .video-section {
+        order: 1;
+    }
+
+    .danmaku-section {
+        order: 2;
+    }
+
+    .member-section {
+        order: 3;
+    }
+
+    .chat-section {
+        order: 4;
+    }
+
+    /* 视频容器 */
+    .video-container {
+        height: 350px;
+    }
+
+    /* 弹幕容器 */
+    .danmaku-container {
+        height: 350px;
+    }
+
+    /* 成员列表 */
+    .member-list {
+        max-height: 250px;
+    }
+
+    /* 聊天消息 */
+    .chat-messages {
+        height: 200px;
+    }
+
+    /* 模态框 */
+    .modal-content {
+        margin: 40px auto;
+        max-width: 600px;
+    }
+}
+
+/* 大屏幕 (1024px - 1199px) - 小桌面 */
+@media (min-width: 1024px) and (max-width: 1199px) {
+    :root {
+        --font-size-base: 16px;
+        --spacing-unit: 14px;
+    }
+
+    /* 房间网格 */
+    .room-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 20px;
+    }
+
+    /* 房间详情布局 */
+    .room-detail-container {
+        grid-template-columns: 2fr 1fr;
+        gap: 20px;
+    }
+
+    .video-section {
+        grid-column: 1 / -1;
+    }
+
+    .danmaku-section {
+        grid-column: 1;
+    }
+
+    .member-section {
+        grid-column: 2;
+    }
+
+    .chat-section {
+        grid-column: 2;
+    }
+
+    /* 视频容器 */
+    .video-container {
+        height: 450px;
+    }
+
+    /* 弹幕容器 */
+    .danmaku-container {
+        height: 400px;
+    }
+}
+
+/* 超大屏幕 (1200px - 1439px) - 标准桌面 */
+@media (min-width: 1200px) and (max-width: 1439px) {
+    :root {
+        --font-size-base: 16px;
+        --spacing-unit: 16px;
+    }
+
+    /* 房间网格 */
+    .room-grid {
+        grid-template-columns: repeat(4, 1fr);
+        gap: 24px;
+    }
+
+    /* 房间详情布局 */
+    .room-detail-container {
+        grid-template-columns: 3fr 1fr;
+        gap: 24px;
+    }
+
+    /* 视频容器 */
+    .video-container {
+        height: 500px;
+    }
+
+    /* 弹幕容器 */
+    .danmaku-container {
+        height: 450px;
+    }
+}
+
+/* 超大屏幕 (1440px 以上) - 大桌面 */
+@media (min-width: 1440px) {
+    :root {
+        --font-size-base: 18px;
+        --spacing-unit: 18px;
+    }
+
+    /* 主内容区域 */
+    .main-content {
+        max-width: 1400px;
+        margin: 0 auto;
+        padding: 24px;
+    }
+
+    /* 房间网格 */
+    .room-grid {
+        grid-template-columns: repeat(5, 1fr);
+        gap: 28px;
+    }
+
+    /* 房间详情布局 */
+    .room-detail-container {
+        grid-template-columns: 3fr 1fr;
+        gap: 28px;
+        max-width: 1600px;
+        margin: 0 auto;
+    }
+
+    /* 视频容器 */
+    .video-container {
+        height: 600px;
+    }
+
+    /* 弹幕容器 */
+    .danmaku-container {
+        height: 500px;
+    }
+
+    /* 成员列表 */
+    .member-list {
+        max-height: 400px;
+    }
+
+    /* 聊天消息 */
+    .chat-messages {
+        height: 300px;
+    }
+}
+
+/* 高分辨率屏幕 */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+    /* 优化高分辨率屏幕的显示 */
+    .navbar-brand img,
+    .avatar img {
+        image-rendering: -webkit-optimize-contrast;
+        image-rendering: crisp-edges;
+    }
+
+    /* 边框优化 */
+    .card,
+    .modal-content {
+        border-width: 0.5px;
+    }
+}
+
+/* 深色模式支持 */
+@media (prefers-color-scheme: dark) {
+    :root {
+        --bg-primary: #0f0f23;
+        --bg-secondary: #1a1a2e;
+        --bg-tertiary: #16213e;
+        --text-primary: #ffffff;
+        --text-secondary: #b8b8b8;
+        --border-color: rgba(255, 255, 255, 0.1);
+        --shadow-color: rgba(0, 0, 0, 0.5);
+    }
+
+    /* 深色模式下的响应式调整 */
+    @media (max-width: 767px) {
+        .card {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            border-color: var(--border-color);
+        }
+    }
+}
+
+/* 减少动画（用户偏好） */
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .page-transition,
+    .fade-in,
+    .slide-in {
+        animation: none !important;
+        transition: none !important;
+    }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+    /* 增大触摸目标 */
+    .btn,
+    .nav-link,
+    .form-control,
+    .page-link {
+        min-height: 44px;
+        min-width: 44px;
+        padding: 12px;
+    }
+
+    /* 移除悬停效果 */
+    .btn:hover,
+    .nav-link:hover {
+        transform: none !important;
+        box-shadow: none !important;
+    }
+
+    /* 增加点击反馈 */
+    .btn:active,
+    .nav-link:active {
+        background: rgba(255, 255, 255, 0.1);
+        transform: scale(0.98);
+    }
+}
+
+/* 打印样式 */
+@media print {
+    /* 隐藏不必要的元素 */
+    .navbar,
+    .modal,
+    .tooltip,
+    .btn,
+    .danmaku-container,
+    .chat-section {
+        display: none !important;
+    }
+
+    /* 优化打印布局 */
+    .main-content {
+        margin: 0;
+        padding: 0;
+        max-width: none;
+    }
+
+    .card {
+        break-inside: avoid;
+        margin-bottom: 16px;
+        border: 1px solid #ddd;
+    }
+
+    /* 确保文字清晰 */
+    body {
+        font-size: 12pt;
+        line-height: 1.4;
+        color: #000;
+        background: #fff;
+    }
+
+    /* 链接显示 */
+    a[href]:after {
+        content: " (" attr(href) ")";
+        font-size: 10pt;
+        color: #666;
+    }
+}
+
+/* 横屏模式优化 */
+@media (orientation: landscape) and (max-width: 767px) {
+    /* 横屏时的特殊调整 */
+    .video-container {
+        height: 250px;
+    }
+
+    .danmaku-container {
+        height: 200px;
+    }
+
+    .room-detail-container {
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+    }
+
+    .video-section {
+        grid-column: 1 / -1;
+    }
+
+    .danmaku-section {
+        grid-column: 1;
+    }
+
+    .member-section {
+        grid-column: 2;
+    }
+
+    .chat-section {
+        grid-column: 1 / -1;
+    }
+}
+
+/* 安全区域适配（iPhone X 及类似设备） */
+@supports (padding-top: env(safe-area-inset-top)) {
+    .navbar {
+        padding-top: calc(16px + env(safe-area-inset-top));
+    }
+
+    .main-content {
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .modal-content {
+        margin-bottom: env(safe-area-inset-bottom);
+    }
+}
+
+/* 滚动条优化 */
+@media (min-width: 768px) {
+    /* 自定义滚动条 */
+    ::-webkit-scrollbar {
+        width: 8px;
+        height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 4px;
+    }
+
+    ::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 4px;
+        transition: background 0.3s ease;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+        background: rgba(255, 255, 255, 0.5);
+    }
+
+    /* 隐藏滚动条但在悬停时显示 */
+    .auto-scrollbar {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+    }
+
+    .auto-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .auto-scrollbar:hover {
+        scrollbar-width: thin;
+        -ms-overflow-style: auto;
+    }
+
+    .auto-scrollbar:hover::-webkit-scrollbar {
+        display: block;
+    }
+}
+
+/* 可访问性增强 */
+@media (max-width: 767px) {
+    /* 高对比度模式 */
+    .high-contrast {
+        --text-primary: #ffffff;
+        --text-secondary: #ffffff;
+        --bg-primary: #000000;
+        --bg-secondary: #111111;
+        --border-color: #ffffff;
+    }
+
+    .high-contrast .card,
+    .high-contrast .modal-content {
+        border-width: 2px;
+        border-color: #ffffff;
+    }
+
+    /* 焦点指示器增强 */
+    .focus-enhanced:focus {
+        outline: 3px solid #4ECDC4;
+        outline-offset: 2px;
+    }
+
+    /* 屏幕阅读器优化 */
+    .sr-only-mobile {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        padding: 0;
+        margin: -1px;
+        overflow: hidden;
+        clip: rect(0, 0, 0, 0);
+        white-space: nowrap;
+        border: 0;
+    }
+}

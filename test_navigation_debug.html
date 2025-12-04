@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航功能调试 - MelodyMeet</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .debug-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .error { color: red; }
+        .success { color: green; }
+        .warning { color: orange; }
+        button { margin: 5px; padding: 10px; cursor: pointer; }
+        .log { font-family: monospace; font-size: 12px; background: #f5f5f5; padding: 10px; margin: 5px 0; border-radius: 3px; }
+    </style>
+</head>
+<body>
+    <h1>🧭 MelodyMeet 导航功能调试</h1>
+    
+    <div class="debug-section">
+        <h2>1. 基础检查</h2>
+        <button onclick="checkBasicStatus()">检查基础状态</button>
+        <div id="basic-status"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>2. 导航按钮测试</h2>
+        <button onclick="testHomeNav()">测试首页导航</button>
+        <button onclick="testRoomsNav()">测试房间导航</button>
+        <button onclick="testAboutNav()">测试关于导航</button>
+        <div id="nav-test-results"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>3. 控制台日志</h2>
+        <div id="console-logs"></div>
+    </div>
+    
+    <div class="debug-section">
+        <h2>4. 错误信息</h2>
+        <div id="error-info"></div>
+    </div>
+
+    <script type="module">
+        // 重定向控制台日志
+        const originalConsoleLog = console.log;
+        const originalConsoleError = console.error;
+        const originalConsoleWarn = console.warn;
+        
+        function addLog(message, type = 'info') {
+            const logDiv = document.getElementById('console-logs');
+            const timestamp = new Date().toLocaleTimeString();
+            const color = type === 'error' ? 'red' : type === 'warn' ? 'orange' : 'black';
+            logDiv.innerHTML += `<div class="log" style="color: ${color}">[${timestamp}] ${message}</div>`;
+            logDiv.scrollTop = logDiv.scrollHeight;
+        }
+        
+        console.log = function(...args) {
+            originalConsoleLog.apply(console, args);
+            addLog(args.join(' '), 'info');
+        };
+        
+        console.error = function(...args) {
+            originalConsoleError.apply(console, args);
+            addLog(args.join(' '), 'error');
+            document.getElementById('error-info').innerHTML += `<div class="error">[错误] ${args.join(' ')}</div>`;
+        };
+        
+        console.warn = function(...args) {
+            originalConsoleWarn.apply(console, args);
+            addLog(args.join(' '), 'warn');
+        };
+        
+        // 检查基础状态
+        window.checkBasicStatus = function() {
+            const statusDiv = document.getElementById('basic-status');
+            let html = '<h3>基础状态检查结果：</h3>';
+            
+            try {
+                // 检查 MelodyMeetApp
+                if (window.MelodyMeetApp) {
+                    html += '<div class="success">✅ MelodyMeetApp 已加载</div>';
+                    
+                    // 检查路由器
+                    if (window.MelodyMeetApp.router) {
+                        html += '<div class="success">✅ 路由器已初始化</div>';
+                        html += `<div>路由数量: ${window.MelodyMeetApp.router.routes.size}</div>`;
+                        
+                        // 列出所有路由
+                        html += '<div>路由列表:</div>';
+                        for (const [name, route] of window.MelodyMeetApp.router.routes) {
+                            html += `<div>- ${name}: ${route.path} (${route.title})</div>`;
+                        }
+                    } else {
+                        html += '<div class="error">❌ 路由器未初始化</div>';
+                    }
+                    
+                    // 检查导航方法
+                    if (typeof window.MelodyMeetApp.navigateTo === 'function') {
+                        html += '<div class="success">✅ navigateTo 方法存在</div>';
+                    } else {
+                        html += '<div class="error">❌ navigateTo 方法不存在</div>';
+                    }
+                    
+                    // 检查页面方法
+                    const pageMethods = ['showHomePage', 'showRoomListPage', 'showAboutPage'];
+                    for (const method of pageMethods) {
+                        if (typeof window.MelodyMeetApp[method] === 'function') {
+                            html += `<div class="success">✅ ${method} 方法存在</div>`;
+                        } else {
+                            html += `<div class="error">❌ ${method} 方法不存在</div>`;
+                        }
+                    }
+                    
+                } else {
+                    html += '<div class="error">❌ MelodyMeetApp 未加载</div>';
+                }
+                
+                // 检查导航按钮
+                const navButtons = ['nav-home', 'nav-rooms', 'nav-about'];
+                for (const buttonId of navButtons) {
+                    const button = document.getElementById(buttonId);
+                    if (button) {
+                        html += `<div class="success">✅ ${buttonId} 按钮存在</div>`;
+                    } else {
+                        html += `<div class="warning">⚠️ ${buttonId} 按钮不存在</div>`;
+                    }
+                }
+                
+                // 检查当前路径
+                html += `<div>当前路径: ${window.location.href}</div>`;
+                html += `<div>当前哈希: ${window.location.hash}</div>`;
+                
+            } catch (error) {
+                html += `<div class="error">检查出错: ${error.message}</div>`;
+            }
+            
+            statusDiv.innerHTML = html;
+        };
+        
+        // 测试导航功能
+        window.testHomeNav = function() {
+            addLog('测试首页导航...', 'info');
+            try {
+                if (window.MelodyMeetApp && window.MelodyMeetApp.navigateTo) {
+                    window.MelodyMeetApp.navigateTo('/');
+                    addLog('✅ 首页导航已调用', 'success');
+                } else {
+                    addLog('❌ MelodyMeetApp 或 navigateTo 不可用', 'error');
+                }
+            } catch (error) {
+                addLog(`❌ 首页导航出错: ${error.message}`, 'error');
+            }
+        };
+        
+        window.testRoomsNav = function() {
+            addLog('测试房间导航...', 'info');
+            try {
+                if (window.MelodyMeetApp && window.MelodyMeetApp.navigateTo) {
+                    window.MelodyMeetApp.navigateTo('/rooms');
+                    addLog('✅ 房间导航已调用', 'success');
+                } else {
+                    addLog('❌ MelodyMeetApp 或 navigateTo 不可用', 'error');
+                }
+            } catch (error) {
+                addLog(`❌ 房间导航出错: ${error.message}`, 'error');
+            }
+        };
+        
+        window.testAboutNav = function() {
+            addLog('测试关于导航...', 'info');
+            try {
+                if (window.MelodyMeetApp && window.MelodyMeetApp.navigateTo) {
+                    window.MelodyMeetApp.navigateTo('/about');
+                    addLog('✅ 关于导航已调用', 'success');
+                } else {
+                    addLog('❌ MelodyMeetApp 或 navigateTo 不可用', 'error');
+                }
+            } catch (error) {
+                addLog(`❌ 关于导航出错: ${error.message}`, 'error');
+            }
+        };
+        
+        // 页面加载完成后自动检查
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                console.log('页面加载完成，开始自动检查...');
+                window.checkBasicStatus();
+            }, 1000);
+        });
+        
+        // 监听错误
+        window.addEventListener('error', (event) => {
+            console.error('全局错误:', event.error);
+            document.getElementById('error-info').innerHTML += `<div class="error">[全局错误] ${event.error.message}</div>`;
+        });
+        
+        window.addEventListener('unhandledrejection', (event) => {
+            console.error('未处理的Promise拒绝:', event.reason);
+            document.getElementById('error-info').innerHTML += `<div class="error">[Promise错误] ${event.reason}</div>`;
+        });
+    </script>
+</body>
+</html>

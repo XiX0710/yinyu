@@ -1,0 +1,42 @@
+{
+  "name": "melodymeet",
+  "version": "1.0.0",
+  "description": "一个支持弹幕和房间功能的音乐播放Web应用",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "test": "node test_runner.js",
+    "build": "echo 'Build script - ready for production'",
+    "serve": "node server.js --port 8080"
+  },
+  "keywords": [
+    "music",
+    "danmaku",
+    "room",
+    "pwa",
+    "webapp",
+    "realtime"
+  ],
+  "author": "MelodyMeet Team",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5",
+    "ws": "^8.14.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "engines": {
+    "node": ">=14.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/your-username/melodymeet.git"
+  },
+  "bugs": {
+    "url": "https://github.com/your-username/melodymeet/issues"
+  },
+  "homepage": "https://github.com/your-username/melodymeet#readme"
+}

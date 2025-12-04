@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MelodyMeet 首页测试</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { background-color: #f8fafc; }
+        .test-section { margin: 20px 0; padding: 20px; border: 1px solid #e2e8f0; border-radius: 8px; }
+        .test-pass { color: #10b981; }
+        .test-fail { color: #ef4444; }
+        .test-info { color: #3b82f6; }
+    </style>
+</head>
+<body>
+    <div class="container mx-auto px-4 py-8">
+        <h1 class="text-3xl font-bold mb-6">MelodyMeet 首页功能测试</h1>
+        
+        <!-- 状态检查 -->
+        <div class="test-section">
+            <h2 class="text-xl font-semibold mb-4">状态检查</h2>
+            <div id="status-check"></div>
+        </div>
+        
+        <!-- 导航测试 -->
+        <div class="test-section">
+            <h2 class="text-xl font-semibold mb-4">导航测试</h2>
+            <div class="space-y-2">
+                <button onclick="testNavigation('/')" class="bg-blue-500 text-white px-4 py-2 rounded hover:bg-blue-600">
+                    测试首页 (/) 导航
+                </button>
+                <button onclick="testNavigation('/rooms')" class="bg-green-500 text-white px-4 py-2 rounded hover:bg-green-600">
+                    测试房间列表 (/rooms) 导航
+                </button>
+                <button onclick="testNavigation('/about')" class="bg-purple-500 text-white px-4 py-2 rounded hover:bg-purple-600">
+                    测试关于页面 (/about) 导航
+                </button>
+            </div>
+            <div id="navigation-result" class="mt-4"></div>
+        </div>
+        
+        <!-- 功能测试 -->
+        <div class="test-section">
+            <h2 class="text-xl font-semibold mb-4">功能测试</h2>
+            <div class="space-y-2">
+                <button onclick="testCreateRoom()" class="bg-orange-500 text-white px-4 py-2 rounded hover:bg-orange-600">
+                    测试快速创建房间功能
+                </button>
+                <button onclick="testWelcomeMessage()" class="bg-teal-500 text-white px-4 py-2 rounded hover:bg-teal-600">
+                    测试欢迎消息功能
+                </button>
+            </div>
+            <div id="function-result" class="mt-4"></div>
+        </div>
+        
+        <!-- 页面预览 -->
+        <div class="test-section">
+            <h2 class="text-xl font-semibold mb-4">页面预览</h2>
+            <div class="bg-white p-4 rounded border">
+                <p>点击上方按钮测试不同页面的导航效果</p>
+                <p class="text-sm text-gray-600 mt-2">注意：测试页面需要在实际应用中运行，这里仅提供功能测试</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 状态检查
+        function checkStatus() {
+            const statusDiv = document.getElementById('status-check');
+            let html = '';
+            
+            // 检查应用对象
+            if (window.MelodyMeetApp) {
+                html += '<div class="test-pass">✅ MelodyMeetApp 已加载</div>';
+                
+                // 检查方法是否存在
+                if (typeof window.MelodyMeetApp.showHomePage === 'function') {
+                    html += '<div class="test-pass">✅ showHomePage 方法已定义</div>';
+                } else {
+                    html += '<div class="test-fail">❌ showHomePage 方法未定义</div>';
+                }
+                
+                if (typeof window.MelodyMeetApp.showRoomListPage === 'function') {
+                    html += '<div class="test-pass">✅ showRoomListPage 方法已定义</div>';
+                } else {
+                    html += '<div class="test-fail">❌ showRoomListPage 方法未定义</div>';
+                }
+                
+                if (typeof window.MelodyMeetApp.createQuickRoom === 'function') {
+                    html += '<div class="test-pass">✅ createQuickRoom 方法已定义</div>';
+                } else {
+                    html += '<div class="test-fail">❌ createQuickRoom 方法未定义</div>';
+                }
+                
+            } else {
+                html += '<div class="test-fail">❌ MelodyMeetApp 未加载</div>';
+                html += '<div class="test-info">ℹ️ 请在实际应用中打开此页面进行测试</div>';
+            }
+            
+            statusDiv.innerHTML = html;
+        }
+        
+        // 导航测试
+        function testNavigation(path) {
+            const resultDiv = document.getElementById('navigation-result');
+            
+            if (window.MelodyMeetApp && window.MelodyMeetApp.navigateTo) {
+                try {
+                    window.MelodyMeetApp.navigateTo(path);
+                    resultDiv.innerHTML = `<div class="test-pass">✅ 导航到 ${path} 成功</div>`;
+                } catch (error) {
+                    resultDiv.innerHTML = `<div class="test-fail">❌ 导航到 ${path} 失败: ${error.message}</div>`;
+                }
+            } else {
+                resultDiv.innerHTML = '<div class="test-fail">❌ 导航功能不可用</div>';
+            }
+        }
+        
+        // 创建房间测试
+        function testCreateRoom() {
+            const resultDiv = document.getElementById('function-result');
+            
+            if (window.MelodyMeetApp && window.MelodyMeetApp.createQuickRoom) {
+                try {
+                    window.MelodyMeetApp.createQuickRoom();
+                    resultDiv.innerHTML = '<div class="test-pass">✅ 快速创建房间功能已调用</div>';
+                } catch (error) {
+                    resultDiv.innerHTML = `<div class="test-fail">❌ 快速创建房间失败: ${error.message}</div>`;
+                }
+            } else {
+                resultDiv.innerHTML = '<div class="test-fail">❌ 快速创建房间功能不可用</div>';
+            }
+        }
+        
+        // 欢迎消息测试
+        function testWelcomeMessage() {
+            const resultDiv = document.getElementById('function-result');
+            
+            if (window.MelodyMeetApp && window.MelodyMeetApp.showWelcomeMessage) {
+                try {
+                    window.MelodyMeetApp.showWelcomeMessage();
+                    resultDiv.innerHTML = '<div class="test-pass">✅ 欢迎消息功能已调用</div>';
+                } catch (error) {
+                    resultDiv.innerHTML = `<div class="test-fail">❌ 欢迎消息功能失败: ${error.message}</div>`;
+                }
+            } else {
+                resultDiv.innerHTML = '<div class="test-fail">❌ 欢迎消息功能不可用</div>';
+            }
+        }
+        
+        // 页面加载时检查状态
+        window.addEventListener('load', checkStatus);
+    </script>
+</body>
+</html>

@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MelodyMeet - 一起听音乐</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <style>
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.3s ease;
+        }
+        
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #ffffff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        .loading-text {
+            color: white;
+            font-size: 18px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .danmaku {
+            position: absolute;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+            white-space: nowrap;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 dark:bg-gray-900 text-gray-900 dark:text-gray-100">
+    <!-- 加载动画 -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="text-center">
+            <div class="loading-spinner"></div>
+            <div class="loading-text">正在加载 MelodyMeet...</div>
+        </div>
+    </div>
+    
+    <!-- 导航栏 -->
+    <nav class="bg-white dark:bg-gray-800 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center">
+                    <h1 class="text-xl font-bold text-purple-600 dark:text-purple-400">
+                        <i class="fas fa-music mr-2"></i>MelodyMeet
+                    </h1>
+                </div>
+                <div class="flex space-x-4">
+                    <a href="#home" class="text-gray-700 dark:text-gray-300 hover:text-purple-600">首页</a>
+                    <a href="#rooms" class="text-gray-700 dark:text-gray-300 hover:text-purple-600">房间</a>
+                    <a href="#about" class="text-gray-700 dark:text-gray-300 hover:text-purple-600">关于</a>
+                </div>
+            </div>
+        </div>
+    </nav>
+    
+    <!-- 主内容 -->
+    <main id="main-content" class="min-h-screen">
+        <div class="bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 min-h-screen flex items-center justify-center">
+            <div class="text-center text-white px-6">
+                <div class="mb-8">
+                    <i class="fas fa-music text-6xl mb-4 opacity-80"></i>
+                    <h1 class="text-5xl font-bold mb-4">MelodyMeet</h1>
+                    <p class="text-xl opacity-90 mb-8">一起听音乐，分享美好时光</p>
+                </div>
+                
+                <div class="space-y-4 mb-8">
+                    <button onclick="window.location.hash='rooms'" class="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-door-open mr-2"></i>进入房间
+                    </button>
+                    <button onclick="window.location.hash='about'" class="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-purple-600 transition-colors">
+                        <i class="fas fa-info-circle mr-2"></i>了解更多
+                    </button>
+                </div>
+                
+                <div class="text-sm opacity-75">
+                    <p>🎵 在线音乐播放 | 💬 弹幕互动 | 🏠 私人房间</p>
+                </div>
+            </div>
+        </div>
+    </main>
+    
+    <!-- 音乐播放器 -->
+    <div class="fixed bottom-0 left-0 right-0 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-lg">
+        <div class="max-w-7xl mx-auto px-4 py-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-4">
+                    <button onclick="togglePlay()" class="bg-purple-600 text-white w-10 h-10 rounded-full hover:bg-purple-700 transition-colors flex items-center justify-center">
+                        <i id="play-icon" class="fas fa-play"></i>
+                    </button>
+                    <div>
+                        <h4 id="track-title" class="font-semibold">暂无播放</h4>
+                        <p id="track-artist" class="text-sm text-gray-600 dark:text-gray-300">-</p>
+                    </div>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <button onclick="previousTrack()" class="text-gray-600 dark:text-gray-300 hover:text-purple-600">
+                        <i class="fas fa-step-backward"></i>
+                    </button>
+                    <button onclick="nextTrack()" class="text-gray-600 dark:text-gray-300 hover:text-purple-600">
+                        <i class="fas fa-step-forward"></i>
+                    </button>
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-volume-down text-gray-600 dark:text-gray-300"></i>
+                        <input type="range" min="0" max="100" value="70" onchange="setVolume(this.value)" class="w-20">
+                        <i class="fas fa-volume-up text-gray-600 dark:text-gray-300"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- 弹幕层 -->
+    <div id="danmaku-layer" class="fixed inset-0 pointer-events-none z-50"></div>
+    
+    <script>
+        // 全局变量
+        let isPlaying = false;
+        let currentTrack = null;
+        let volume = 0.7;
+        
+        // 工具函数
+        const utils = {
+            dom: {
+                getElement: (id) => document.getElementById(id),
+                createElement: (tag, className, innerHTML) => {
+                    const element = document.createElement(tag);
+                    if (className) element.className = className;
+                    if (innerHTML) element.innerHTML = innerHTML;
+                    return element;
+                }
+            }
+        };
+        
+        // 音乐播放器功能
+        function togglePlay() {
+            isPlaying = !isPlaying;
+            const icon = document.getElementById('play-icon');
+            if (icon) {
+                icon.className = isPlaying ? 'fas fa-pause' : 'fas fa-play';
+            }
+            
+            if (isPlaying) {
+                loadTrack({
+                    title: '示例音乐',
+                    artist: '示例艺术家'
+                });
+            }
+        }
+        
+        function loadTrack(track) {
+            currentTrack = track;
+            const title = document.getElementById('track-title');
+            const artist = document.getElementById('track-artist');
+            
+            if (title) title.textContent = track.title;
+            if (artist) artist.textContent = track.artist;
+        }
+        
+        function setVolume(value) {
+            volume = value / 100;
+        }
+        
+        function previousTrack() {
+            console.log('上一首');
+        }
+        
+        function nextTrack() {
+            console.log('下一首');
+        }
+        
+        // 弹幕系统
+        function sendDanmaku(text) {
+            const container = document.getElementById('danmaku-layer');
+            if (!container) return;
+            
+            const danmaku = utils.dom.createElement('div', 'danmaku');
+            danmaku.textContent = text;
+            danmaku.style.top = Math.random() * 80 + 10 + '%';
+            danmaku.style.right = '-300px';
+            
+            container.appendChild(danmaku);
+            
+            // 动画
+            let position = window.innerWidth + 300;
+            const speed = 2 + Math.random() * 2;
+            
+            const animate = () => {
+                position -= speed;
+                danmaku.style.right = (window.innerWidth - position) + 'px';
+                
+                if (position > -300) {
+                    requestAnimationFrame(animate);
+                } else {
+                    danmaku.remove();
+                }
+            };
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // 初始化
+        function init() {
+            // 隐藏加载动画
+            setTimeout(() => {
+                const loadingOverlay = document.getElementById('loading-overlay');
+                if (loadingOverlay) {
+                    loadingOverlay.style.opacity = '0';
+                    setTimeout(() => {
+                        loadingOverlay.style.display = 'none';
+                    }, 300);
+                }
+            }, 1000);
+            
+            // 发送示例弹幕
+            setTimeout(() => {
+                sendDanmaku('欢迎来到 MelodyMeet! 🎵');
+                setTimeout(() => {
+                    sendDanmaku('这里可以听音乐和发送弹幕 💬');
+                }, 2000);
+                setTimeout(() => {
+                    sendDanmaku('点击导航栏探索更多功能 ✨');
+                }, 4000);
+            }, 1500);
+            
+            console.log('✅ MelodyMeet 应用加载完成！');
+        }
+        
+        // 页面加载完成后初始化
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+        
+        // 路由处理
+        window.addEventListener('hashchange', handleRoute);
+        
+        function handleRoute() {
+            const hash = window.location.hash.slice(1) || 'home';
+            const mainContent = document.querySelector('#main-content > div');
+            
+            if (hash === 'rooms') {
+                if (mainContent) {
+                    mainContent.innerHTML = `
+                        <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
+                            <div class="max-w-6xl mx-auto px-6">
+                                <div class="flex justify-between items-center mb-8">
+                                    <h1 class="text-3xl font-bold text-gray-900 dark:text-white">音乐房间</h1>
+                                    <button onclick="window.location.hash='home'" class="bg-gray-600 text-white px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">
+                                        <i class="fas fa-arrow-left mr-2"></i>返回
+                                    </button>
+                                </div>
+                                
+                                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                                        <div class="flex items-center mb-4">
+                                            <i class="fas fa-music text-purple-600 text-2xl mr-3"></i>
+                                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">流行音乐</h3>
+                                        </div>
+                                        <p class="text-gray-600 dark:text-gray-300 mb-4">最新流行音乐分享</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-500">12 人在线</span>
+                                            <button onclick="alert('进入房间功能开发中...')" class="bg-purple-600 text-white px-4 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                                                进入
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                                        <div class="flex items-center mb-4">
+                                            <i class="fas fa-guitar text-blue-600 text-2xl mr-3"></i>
+                                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">经典摇滚</h3>
+                                        </div>
+                                        <p class="text-gray-600 dark:text-gray-300 mb-4">经典摇滚音乐回忆</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-500">8 人在线</span>
+                                            <button onclick="alert('进入房间功能开发中...')" class="bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors">
+                                                进入
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6 hover:shadow-xl transition-shadow">
+                                        <div class="flex items-center mb-4">
+                                            <i class="fas fa-piano text-green-600 text-2xl mr-3"></i>
+                                            <h3 class="text-xl font-semibold text-gray-900 dark:text-white">轻音乐</h3>
+                                        </div>
+                                        <p class="text-gray-600 dark:text-gray-300 mb-4">放松身心的轻音乐</p>
+                                        <div class="flex justify-between items-center">
+                                            <span class="text-sm text-gray-500">15 人在线</span>
+                                            <button onclick="alert('进入房间功能开发中...')" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 transition-colors">
+                                                进入
+                                            </button>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="mt-8 text-center">
+                                    <p class="text-gray-500 dark:text-gray-400">更多房间正在创建中...</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else if (hash === 'about') {
+                if (mainContent) {
+                    mainContent.innerHTML = `
+                        <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-12">
+                            <div class="max-w-4xl mx-auto px-6">
+                                <div class="text-center mb-12">
+                                    <h1 class="text-4xl font-bold text-gray-900 dark:text-white mb-4">关于 MelodyMeet</h1>
+                                    <p class="text-xl text-gray-600 dark:text-gray-300">一个现代化的音乐分享平台</p>
+                                </div>
+                                
+                                <div class="bg-white dark:bg-gray-800 rounded-lg shadow-lg p-8 mb-8">
+                                    <h2 class="text-2xl font-semibold mb-4 text-gray-900 dark:text-white">功能特色</h2>
+                                    <div class="grid md:grid-cols-2 gap-6">
+                                        <div class="flex items-start space-x-3">
+                                            <i class="fas fa-music text-purple-600 text-xl mt-1"></i>
+                                            <div>
+                                                <h3 class="font-semibold text-gray-900 dark:text-white">在线音乐播放</h3>
+                                                <p class="text-gray-600 dark:text-gray-300">高品质音乐流媒体播放</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-start space-x-3">
+                                            <i class="fas fa-comments text-blue-600 text-xl mt-1"></i>
+                                            <div>
+                                                <h3 class="font-semibold text-gray-900 dark:text-white">弹幕互动</h3>
+                                                <p class="text-gray-600 dark:text-gray-300">实时弹幕评论和交流</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-start space-x-3">
+                                            <i class="fas fa-users text-green-600 text-xl mt-1"></i>
+                                            <div>
+                                                <h3 class="font-semibold text-gray-900 dark:text-white">私人房间</h3>
+                                                <p class="text-gray-600 dark:text-gray-300">创建专属音乐分享空间</p>
+                                            </div>
+                                        </div>
+                                        <div class="flex items-start space-x-3">
+                                            <i class="fas fa-mobile-alt text-indigo-600 text-xl mt-1"></i>
+                                            <div>
+                                                <h3 class="font-semibold text-gray-900 dark:text-white">响应式设计</h3>
+                                                <p class="text-gray-600 dark:text-gray-300">完美适配各种设备</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center">
+                                    <button onclick="window.location.hash='home'" class="bg-purple-600 text-white px-6 py-2 rounded-lg hover:bg-purple-700 transition-colors">
+                                        <i class="fas fa-arrow-left mr-2"></i>返回首页
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            } else {
+                // 默认首页
+                if (mainContent) {
+                    mainContent.innerHTML = `
+                        <div class="bg-gradient-to-br from-purple-600 via-blue-600 to-indigo-800 min-h-screen flex items-center justify-center">
+                            <div class="text-center text-white px-6">
+                                <div class="mb-8">
+                                    <i class="fas fa-music text-6xl mb-4 opacity-80"></i>
+                                    <h1 class="text-5xl font-bold mb-4">MelodyMeet</h1>
+                                    <p class="text-xl opacity-90 mb-8">一起听音乐，分享美好时光</p>
+                                </div>
+                                
+                                <div class="space-y-4 mb-8">
+                                    <button onclick="window.location.hash='rooms'" class="bg-white text-purple-600 px-8 py-3 rounded-full font-semibold hover:bg-gray-100 transition-colors">
+                                        <i class="fas fa-door-open mr-2"></i>进入房间
+                                    </button>
+                                    <button onclick="window.location.hash='about'" class="border-2 border-white text-white px-8 py-3 rounded-full font-semibold hover:bg-white hover:text-purple-600 transition-colors">
+                                        <i class="fas fa-info-circle mr-2"></i>了解更多
+                                    </button>
+                                </div>
+                                
+                                <div class="text-sm opacity-75">
+                                    <p>🎵 在线音乐播放 | 💬 弹幕互动 | 🏠 私人房间</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                }
+            }
+        }
+        
+        // 初始化路由
+        handleRoute();
+    </script>
+</body>
+</html>

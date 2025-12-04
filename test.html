@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>导航测试 - MelodyMeet</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .test-section { margin: 20px 0; padding: 15px; border: 1px solid #ccc; border-radius: 5px; }
+        .success { background-color: #d4edda; border-color: #c3e6cb; color: #155724; }
+        .error { background-color: #f8d7da; border-color: #f5c6cb; color: #721c24; }
+        .warning { background-color: #fff3cd; border-color: #ffeeba; color: #856404; }
+        button { margin: 5px; padding: 10px 15px; cursor: pointer; }
+        #results { margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <h1>MelodyMeet 导航功能测试</h1>
+    
+    <div class="test-section">
+        <h3>测试导航功能</h3>
+        <button onclick="testDirectNavigation()">测试直接导航</button>
+        <button onclick="testRouterNavigation()">测试路由导航</button>
+        <button onclick="testGlobalNavigation()">测试全局导航</button>
+        <button onclick="testButtonClicks()">模拟按钮点击</button>
+    </div>
+    
+    <div class="test-section">
+        <h3>测试结果</h3>
+        <div id="results"></div>
+    </div>
+    
+    <div class="test-section">
+        <h3>控制台日志</h3>
+        <div id="console-log"></div>
+    </div>
+
+    <script type="module">
+        // 重定向 console.log 到页面
+        const originalLog = console.log;
+        const originalError = console.error;
+        const consoleDiv = document.getElementById('console-log');
+        
+        console.log = function(...args) {
+            originalLog.apply(console, args);
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            consoleDiv.innerHTML += `<div style="color: green; margin: 2px 0;">🟢 ${message}</div>`;
+        };
+        
+        console.error = function(...args) {
+            originalError.apply(console, args);
+            const message = args.map(arg => 
+                typeof arg === 'object' ? JSON.stringify(arg, null, 2) : String(arg)
+            ).join(' ');
+            consoleDiv.innerHTML += `<div style="color: red; margin: 2px 0;">🔴 ${message}</div>`;
+        };
+
+        // 测试结果函数
+        function addResult(message, type = 'info') {
+            const resultsDiv = document.getElementById('results');
+            const className = type === 'success' ? 'success' : type === 'error' ? 'error' : 'warning';
+            resultsDiv.innerHTML += `<div class="${className}">${message}</div>`;
+        }
+
+        // 测试函数
+        window.testDirectNavigation = function() {
+            console.log('=== 测试直接导航 ===');
+            try {
+                // 测试直接修改 hash
+                window.location.hash = '/rooms';
+                addResult('直接导航到 /rooms 成功', 'success');
+                
+                setTimeout(() => {
+                    window.location.hash = '/about';
+                    addResult('直接导航到 /about 成功', 'success');
+                }, 1000);
+                
+                setTimeout(() => {
+                    window.location.hash = '/';
+                    addResult('直接导航到 / 成功', 'success');
+                }, 2000);
+                
+            } catch (error) {
+                addResult(`直接导航失败: ${error.message}`, 'error');
+            }
+        };
+
+        window.testRouterNavigation = function() {
+            console.log('=== 测试路由导航 ===');
+            try {
+                if (window.Router && window.Router.navigateTo) {
+                    window.Router.navigateTo('/rooms');
+                    addResult('通过 Router.navigateTo 导航到 /rooms 成功', 'success');
+                    
+                    setTimeout(() => {
+                        window.Router.navigateTo('/about');
+                        addResult('通过 Router.navigateTo 导航到 /about 成功', 'success');
+                    }, 1000);
+                    
+                    setTimeout(() => {
+                        window.Router.navigateTo('/');
+                        addResult('通过 Router.navigateTo 导航到 / 成功', 'success');
+                    }, 2000);
+                } else {
+                    addResult('Router.navigateTo 未找到', 'error');
+                }
+            } catch (error) {
+                addResult(`路由导航失败: ${error.message}`, 'error');
+            }
+        };
+
+        window.testGlobalNavigation = function() {
+            console.log('=== 测试全局导航 ===');
+            try {
+                if (window.App && window.App.navigateTo) {
+                    window.App.navigateTo('/rooms');
+                    addResult('通过 App.navigateTo 导航到 /rooms 成功', 'success');
+                    
+                    setTimeout(() => {
+                        window.App.navigateTo('/about');
+                        addResult('通过 App.navigateTo 导航到 /about 成功', 'success');
+                    }, 1000);
+                    
+                    setTimeout(() => {
+                        window.App.navigateTo('/');
+                        addResult('通过 App.navigateTo 导航到 / 成功', 'success');
+                    }, 2000);
+                } else {
+                    addResult('App.navigateTo 未找到', 'error');
+                }
+            } catch (error) {
+                addResult(`全局导航失败: ${error.message}`, 'error');
+            }
+        };
+
+        window.testButtonClicks = function() {
+            console.log('=== 模拟按钮点击 ===');
+            try {
+                // 模拟导航按钮点击
+                const homeButton = document.getElementById('nav-home');
+                const roomsButton = document.getElementById('nav-rooms');
+                const aboutButton = document.getElementById('nav-about');
+                
+                if (homeButton && roomsButton && aboutButton) {
+                    // 模拟 rooms 按钮点击
+                    roomsButton.click();
+                    addResult('模拟 Rooms 按钮点击', 'success');
+                    
+                    setTimeout(() => {
+                        aboutButton.click();
+                        addResult('模拟 About 按钮点击', 'success');
+                    }, 1000);
+                    
+                    setTimeout(() => {
+                        homeButton.click();
+                        addResult('模拟 Home 按钮点击', 'success');
+                    }, 2000);
+                } else {
+                    addResult('导航按钮未找到', 'error');
+                }
+            } catch (error) {
+                addResult(`按钮点击测试失败: ${error.message}`, 'error');
+            }
+        };
+
+        // 检查全局对象
+        console.log('=== 检查全局对象 ===');
+        console.log('window.App:', window.App);
+        console.log('window.Router:', window.Router);
+        console.log('window.MelodyMeetApp:', window.MelodyMeetApp);
+        console.log('globalThis.App:', globalThis.App);
+        
+        // 添加导航按钮到测试页面
+        const navSection = document.createElement('div');
+        navSection.className = 'test-section';
+        navSection.innerHTML = `
+            <h3>导航按钮（复制自主页面）</h3>
+            <nav>
+                <ul style="display: flex; gap: 10px; list-style: none; padding: 0;">
+                    <li><a href="#" id="nav-home" class="nav-btn" style="padding: 8px 16px; background: #007bff; color: white; text-decoration: none; border-radius: 4px;">首页</a></li>
+                    <li><a href="#" id="nav-rooms" class="nav-btn" style="padding: 8px 16px; background: #28a745; color: white; text-decoration: none; border-radius: 4px;">房间</a></li>
+                    <li><a href="#" id="nav-about" class="nav-btn" style="padding: 8px 16px; background: #ffc107; color: black; text-decoration: none; border-radius: 4px;">关于</a></li>
+                </ul>
+            </nav>
+        `;
+        document.body.appendChild(navSection);
+        
+        addResult('测试页面加载完成，可以开始测试导航功能', 'success');
+    </script>
+</body>
+</html>
